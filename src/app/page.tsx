@@ -32,10 +32,10 @@ export default async function Home() {
       <section className="hero">
         <div className="hero-overlay"></div>
         <div className="hero-content">
-          <span className="section-tag" style={{ color: "var(--primary)" }}>Future of Mobility</span>
-          <h1>Experience <span>Pure Electric</span> Power</h1>
-          <p>Join the revolution with our range of high-performance electric vehicles designed for efficiency, style, and a sustainable future.</p>
-          <div style={{ display: "flex", gap: "1rem", justifyContent: "center" }}>
+          <span className="section-tag animate-up" style={{ color: "var(--primary)" }}>Future of Mobility</span>
+          <h1 className="animate-up delay-1">Experience <span>Pure Electric</span> Power</h1>
+          <p className="animate-up delay-2">Join the revolution with our range of high-performance electric vehicles designed for efficiency, style, and a sustainable future.</p>
+          <div className="animate-up delay-3" style={{ display: "flex", gap: "1rem", justifyContent: "center" }}>
             <button className="btn btn-primary">Start Exploring</button>
             <button className="btn btn-outline">Learn More</button>
           </div>
