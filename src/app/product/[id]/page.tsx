@@ -33,7 +33,7 @@ export default async function ProductDetails({ params }: { params: { id: string 
         <div>
           <span className="section-tag">{product.category}</span>
           <h1 style={{ fontSize: '3.5rem', marginBottom: '1rem', fontFamily: 'Outfit' }}>{product.name}</h1>
-          <p className="product-price" style={{ fontSize: '2rem', marginBottom: '1.5rem' }}>Rs. {product.price.toLocaleString()}/-</p>
+          <p className="product-price" style={{ fontSize: '2rem', marginBottom: '1.5rem' }} suppressHydrationWarning>Rs. {product.price.toLocaleString()}/-</p>
           <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', lineHeight: '1.8', marginBottom: '2.5rem' }}>
             {product.description}
             <br /><br />
@@ -57,7 +57,7 @@ export default async function ProductDetails({ params }: { params: { id: string 
 
           <div style={{ display: 'flex', gap: '1.5rem' }}>
             <button className="btn btn-primary" style={{ flex: 2, padding: '1.2rem' }}>Add to Cart</button>
-            <button className="btn" style={{ flex: 1, padding: '1.2rem', border: '1px solid var(--card-border)', background: 'transparent', color: '#fff' }}>Compare</button>
+            <button className="btn btn-outline" style={{ flex: 1, padding: '1.2rem', background: 'rgba(255,255,255,0.05)' }}>Buy Now</button>
           </div>
         </div>
       </div>

@@ -1,21 +1,28 @@
 import dbConnect from "@/lib/mongodb";
 import Product, { IProduct } from "@/models/Product";
+import ProductCard from "@/components/ProductCard";
 
 async function getProducts() {
   await dbConnect();
   
   // Seed initial products if collection is empty
   const count = await Product.countDocuments();
+  const initialProducts = [
+    { name: "TATA Punch EV", price: 600000, category: "Cars", image: "/images/tata-punch.png", description: "The most rugged EV in India.", isTrending: true, isRecommended: true },
+    { name: "Electric Scooty", price: 65000, category: "Scooter", image: "/images/electric-scooter.png", description: "Efficient and stylish for city rides.", isTrending: true, isRecommended: true },
+    { name: "Silver Scooty", price: 70000, category: "Scooter", image: "/images/electric-scooter.png", description: "The most premium scooter in silver finish.", isTrending: false, isRecommended: true },
+    { name: "Electric Bike", price: 88000, category: "Bike", image: "/images/electric-scooter.png", description: "High-performance electric bike for urban riders.", isTrending: true, isRecommended: false },
+    { name: "Electric Road Cycle", price: 32000, category: "Cycle", image: "https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=2072&auto=format&fit=crop", description: "Lightweight and efficient cycle for commuting.", isTrending: false, isRecommended: true },
+    { name: "E-Rickshaw", price: 52000, category: "Commercial", image: "https://images.unsplash.com/photo-1593941707882-a5bba14938c7?q=80&w=2072&auto=format&fit=crop", description: "Eco-friendly rickshaw for modern mobility.", isTrending: true, isRecommended: true },
+  ];
+
   if (count === 0) {
-    const initialProducts = [
-      { name: "TATA Punch EV", price: 600000, category: "Cars", image: "https://media.sketchfab.com/models/303108c4a4f849649987820a40236a2e/thumbnails/00c7321e3ca64986878b273708e33005/1024x576.jpeg", description: "The most rugged EV in India.", isTrending: true, isRecommended: true },
-      { name: "Electric Scooty", price: 65000, category: "Scooter", image: "https://media.sketchfab.com/models/97022830f32943e0983d894819777556/thumbnails/5a259c402a5c40488665098256565656/1024x576.jpeg", description: "Efficient and stylish for city rides.", isTrending: true, isRecommended: true },
-      { name: "Silver Scooty", price: 70000, category: "Scooter", image: "https://media.sketchfab.com/models/6938927892374e289410192837465565/thumbnails/5a259c402a5c40488665098256565656/1024x576.jpeg", description: "The most premium scooter in silver finish.", isTrending: false, isRecommended: true },
-      { name: "Electric Bike", price: 88000, category: "Bike", image: "https://media.sketchfab.com/models/ba414008bc814f8ab4f8e65865656565/thumbnails/5a259c402a5c40488665098256565656/1024x576.jpeg", description: "High-performance electric bike for urban riders.", isTrending: true, isRecommended: false },
-      { name: "Electric Road Cycle", price: 32000, category: "Cycle", image: "https://media.sketchfab.com/models/ca515008bc814f8ab4f8e65865656565/thumbnails/5a259c402a5c40488665098256565656/1024x576.jpeg", description: "Lightweight and efficient cycle for commuting.", isTrending: false, isRecommended: true },
-      { name: "E-Rickshaw", price: 52000, category: "Commercial", image: "https://media.sketchfab.com/models/da616008bc814f8ab4f8e65865656565/thumbnails/5a259c402a5c40488665098256565656/1024x576.jpeg", description: "Eco-friendly rickshaw for modern mobility.", isTrending: true, isRecommended: true },
-    ];
     await Product.insertMany(initialProducts);
+  } else {
+    // Update existing products with new image paths if they match names
+    for (const p of initialProducts) {
+      await Product.updateOne({ name: p.name }, { $set: { image: p.image } });
+    }
   }
 
   const products = await Product.find({}).lean();
@@ -31,6 +38,7 @@ export default async function Home() {
     <main>
       <section className="hero">
         <div className="hero-overlay"></div>
+        <div className="hero-bg-accent"></div>
         <div className="hero-content">
           <span className="section-tag animate-up" style={{ color: "var(--primary)" }}>Future of Mobility</span>
           <h1 className="animate-up delay-1">Experience <span>Pure Electric</span> Power</h1>
@@ -42,30 +50,22 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="container">
+      <section className="container relative overflow-hidden">
+        <div className="gradient-circle circle-tl"></div>
         <div className="section-heading">
           <span className="section-tag">Hot & Trending</span>
           <h2 className="section-title">Trending Now</h2>
         </div>
         <div className="product-grid">
           {trending.map((product) => (
-            <div key={product._id} className="product-card">
-              <img src={product.image} alt={product.name} className="product-image" />
-              <div className="product-info">
-                <h3>{product.name}</h3>
-                <p className="product-price">Rs. {product.price.toLocaleString()}/-</p>
-                <div className="product-actions">
-                  <button className="btn btn-primary" style={{ padding: "0.5rem 1rem", fontSize: "0.8rem" }}>Add to Cart</button>
-                  <a href={`/product/${product._id}`} style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>View Details</a>
-                </div>
-              </div>
-            </div>
+            <ProductCard key={product._id} product={product} />
           ))}
         </div>
       </section>
 
       <div className="container" style={{ margin: "5rem auto" }}>
         <div className="banner">
+           <div className="gradient-circle circle-br"></div>
           <div>
             <h2 style={{ fontSize: "2.5rem", marginBottom: "1rem" }}>Eco-Friendly & Powerful</h2>
             <p style={{ color: "var(--text-muted)", maxWidth: "500px" }}>Save up to 80% on fuel costs while contributing to a greener planet. Our EV collection offers unmatched efficiency.</p>
@@ -74,23 +74,15 @@ export default async function Home() {
         </div>
       </div>
 
-      <section className="container">
+      <section className="container relative overflow-hidden">
+        <div className="gradient-circle circle-tr"></div>
         <div className="section-heading">
           <span className="section-tag">For You</span>
           <h2 className="section-title">Recommended Products</h2>
         </div>
         <div className="product-grid">
           {recommended.map((product) => (
-            <div key={product._id} className="product-card">
-              <img src={product.image} alt={product.name} className="product-image" />
-              <div className="product-info">
-                <h3>{product.name}</h3>
-                <p className="product-price">Rs. {product.price.toLocaleString()}/-</p>
-                <div className="product-actions">
-                  <button className="btn btn-primary" style={{ padding: "0.5rem 1rem", fontSize: "0.8rem" }}>Add to Cart</button>
-                </div>
-              </div>
-            </div>
+            <ProductCard key={product._id} product={product} />
           ))}
         </div>
       </section>
